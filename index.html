@@ -1,0 +1,739 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Math Quest - Number Kingdom</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Trebuchet MS', Arial, sans-serif;
+  background: linear-gradient(135deg, #111b3d, #30245d, #151c42);
+  color: white;
+  min-height: 100vh;
+}
+
+header {
+  text-align: center;
+  padding: 22px;
+  background: #10172f;
+  border-bottom: 2px solid #6554a8;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 34px;
+  color: #ffd76a;
+}
+
+header p {
+  color: #c8c8e8;
+  margin-bottom: 0;
+}
+
+.stats {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 15px;
+}
+
+.stat {
+  background: #252d53;
+  padding: 12px 18px;
+  border-radius: 14px;
+  border: 1px solid #555c91;
+  font-weight: bold;
+}
+
+.container {
+  max-width: 950px;
+  margin: auto;
+  padding: 15px;
+}
+
+.panel {
+  background: rgba(30, 38, 77, .95);
+  border: 1px solid #6469a3;
+  border-radius: 20px;
+  padding: 25px;
+  margin-bottom: 20px;
+  box-shadow: 0 8px 30px #0005;
+}
+
+h2 {
+  color: #ffdb76;
+  margin-top: 0;
+}
+
+button, select {
+  font-family: inherit;
+  font-size: 16px;
+  border: none;
+  border-radius: 12px;
+  padding: 12px 18px;
+}
+
+button {
+  background: #7259e8;
+  color: white;
+  cursor: pointer;
+  font-weight: bold;
+  transition: .2s;
+  margin: 5px;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.2);
+}
+
+button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.secondary {
+  background: #39466e;
+}
+
+.gold {
+  background: #d99d31;
+  color: #21172b;
+}
+
+.danger {
+  background: #b83c59;
+}
+
+.hero {
+  text-align: center;
+  font-size: 90px;
+  margin: 12px;
+  animation: float 3s infinite ease-in-out;
+}
+
+@keyframes float {
+  50% { transform: translateY(-10px); }
+}
+
+.map {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+}
+
+.location {
+  background: #343e70;
+  border: 2px solid #626ba2;
+  border-radius: 15px;
+  padding: 16px 8px;
+  text-align: center;
+}
+
+.location.locked {
+  opacity: .35;
+  filter: grayscale(1);
+}
+
+.location button {
+  font-size: 13px;
+  padding: 9px;
+}
+
+.battle {
+  text-align: center;
+}
+
+.monster {
+  font-size: 100px;
+  transition: .2s;
+}
+
+.healthbar {
+  height: 16px;
+  background: #482c4b;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 12px auto;
+  max-width: 320px;
+}
+
+.healthfill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #ff476e, #ffad58);
+  transition: width .3s;
+}
+
+.question {
+  font-size: 42px;
+  color: #ffe18a;
+  font-weight: bold;
+  margin: 25px 0;
+}
+
+.answers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 450px;
+  margin: auto;
+}
+
+.answer {
+  background: #43518c;
+  font-size: 22px;
+  padding: 18px;
+}
+
+.answer.correct {
+  background: #218d65;
+}
+
+.answer.wrong {
+  background: #bd405b;
+}
+
+.progress {
+  height: 12px;
+  background: #171e3b;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 15px 0;
+}
+
+.progress div {
+  background: linear-gradient(90deg, #6cdbb0, #65a9ff);
+  height: 100%;
+  transition: width .3s;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.message {
+  min-height: 30px;
+  font-size: 18px;
+  color: #ffe18a;
+  margin: 15px;
+}
+
+select {
+  background: #39466e;
+  color: white;
+  margin: 5px;
+}
+
+#timer {
+  color: #ffda76;
+  font-weight: bold;
+}
+
+.footer {
+  text-align: center;
+  padding: 20px;
+  color: #a8afd0;
+  font-size: 13px;
+}
+
+@media(max-width:500px) {
+  header h1 { font-size: 27px; }
+  .question { font-size: 34px; }
+  .panel { padding: 17px; }
+  .stat { padding: 9px; font-size: 13px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>⚔️ MATH QUEST ⚔️</h1>
+  <p>Explore the Number Kingdom. Become a Math Legend!</p>
+</header>
+
+<div class="stats">
+  <div class="stat">⭐ Level: <span id="level">1</span></div>
+  <div class="stat">💰 Coins: <span id="coins">0</span></div>
+  <div class="stat">✨ XP: <span id="xp">0</span></div>
+  <div class="stat">❤️ Lives: <span id="lives">5</span></div>
+  <div class="stat">🔥 Streak: <span id="streak">0</span></div>
+</div>
+
+<main class="container">
+
+<section class="panel" id="home">
+  <div class="hero">🏰</div>
+  <h2>Welcome, Adventurer!</h2>
+  <p>Your kingdom has been taken over by the Math Monsters.</p>
+  <p>Battle your way through the kingdom, solve puzzles, collect treasure, and save the royal castle!</p>
+
+  <h3>Choose your math adventure:</h3>
+
+  <select id="operation">
+    <option value="mixed">🎲 Mixed Math</option>
+    <option value="addition">➕ Addition</option>
+    <option value="subtraction">➖ Subtraction</option>
+    <option value="multiplication">✖️ Multiplication</option>
+    <option value="division">➗ Division</option>
+    <option value="fractions">🍕 Fractions</option>
+  </select>
+
+  <br>
+  <button class="gold" onclick="startGame()">START ADVENTURE ⚔️</button>
+  <button class="secondary" onclick="showMap()">🗺️ World Map</button>
+</section>
+
+<section class="panel hidden" id="world">
+  <h2>🗺️ The Number Kingdom</h2>
+  <p>Choose your next destination!</p>
+  <div class="map" id="map"></div>
+  <button class="secondary" onclick="goHome()">Back</button>
+</section>
+
+<section class="panel hidden" id="game">
+  <div class="battle">
+    <h2 id="locationName">🌲 Whispering Woods</h2>
+
+    <div class="monster" id="monster">👹</div>
+    <h3 id="monsterName">Math Goblin</h3>
+
+    <div>Monster Health: <span id="monsterHP">100</span>%</div>
+    <div class="healthbar">
+      <div class="healthfill" id="monsterHealth"></div>
+    </div>
+
+    <div class="progress">
+      <div id="questionProgress" style="width:0%"></div>
+    </div>
+
+    <p>Question <span id="questionNumber">1</span> of 5</p>
+
+    <div class="question" id="question">5 + 5 = ?</div>
+
+    <div class="answers" id="answers"></div>
+
+    <div class="message" id="message">Choose your answer!</div>
+
+    <p>⏱️ Time: <span id="timer">0</span>s</p>
+
+    <button class="gold" id="hintButton" onclick="useHint()">💡 Use Hint (10 coins)</button>
+    <button class="secondary" onclick="goHome()">Leave Battle</button>
+  </div>
+</section>
+
+<section class="panel hidden" id="results">
+  <div class="hero" id="resultEmoji">🏆</div>
+  <h2 id="resultTitle">Victory!</h2>
+  <p id="resultText"></p>
+  <button class="gold" onclick="startGame()">⚔️ Battle Again</button>
+  <button class="secondary" onclick="showMap()">🗺️ Explore Map</button>
+  <button class="secondary" onclick="goHome()">Home</button>
+</section>
+
+<section class="panel">
+  <h2>🏆 Adventurer Achievements</h2>
+  <div id="achievements">
+    <p>🔒 First Victory - Defeat your first monster.</p>
+    <p>🔒 On Fire - Get a 5-answer streak.</p>
+    <p>🔒 Treasure Hunter - Collect 100 coins.</p>
+    <p>🔒 Math Master - Reach level 5.</p>
+  </div>
+</section>
+
+</main>
+
+<div class="footer">
+  MATH QUEST © 2026 | Train your brain. Save the kingdom.
+</div>
+
+<script>
+const locations = [
+  {name:"Whispering Woods", emoji:"🌲", monster:"Math Goblin", enemy:"👹"},
+  {name:"Crystal Caves", emoji:"💎", monster:"Rock Troll", enemy:"🧌"},
+  {name:"Desert of Numbers", emoji:"🏜️", monster:"Sand Dragon", enemy:"🐉"},
+  {name:"Frozen Mountains", emoji:"❄️", monster:"Ice Monster", enemy:"👾"},
+  {name:"Volcano Valley", emoji:"🌋", monster:"Fire Demon", enemy:"👺"},
+  {name:"Royal Castle", emoji:"🏰", monster:"Number King", enemy:"👑"}
+];
+
+let level = 1;
+let coins = 0;
+let xp = 0;
+let lives = 5;
+let streak = 0;
+let totalCorrect = 0;
+let questionCount = 0;
+let monsterHealth = 100;
+let currentAnswer = 0;
+let currentQuestion = "";
+let questions = 0;
+let seconds = 0;
+let timerInterval = null;
+let locked = false;
+let currentLocation = 0;
+let achievements = {
+  first: false,
+  streak: false,
+  coins: false,
+  level: false
+};
+
+let hints = 0;
+
+const $ = id => document.getElementById(id);
+
+function saveGame() {
+  localStorage.setItem("mathQuestSave", JSON.stringify({
+    level, coins, xp, lives, streak, totalCorrect,
+    achievements
+  }));
+}
+
+function loadGame() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("mathQuestSave"));
+    if (!saved) return;
+
+    level = saved.level || 1;
+    coins = saved.coins || 0;
+    xp = saved.xp || 0;
+    lives = saved.lives ?? 5;
+    streak = saved.streak || 0;
+    totalCorrect = saved.totalCorrect || 0;
+    achievements = {...achievements, ...saved.achievements};
+  } catch(e) {
+    console.log("Starting a new adventure.");
+  }
+  updateStats();
+  updateAchievements();
+}
+
+function updateStats() {
+  $("level").textContent = level;
+  $("coins").textContent = coins;
+  $("xp").textContent = xp;
+  $("lives").textContent = lives;
+  $("streak").textContent = streak;
+}
+
+function hideAll() {
+  ["home","world","game","results"].forEach(id =>
+    $(id).classList.add("hidden")
+  );
+}
+
+function goHome() {
+  clearInterval(timerInterval);
+  hideAll();
+  $("home").classList.remove("hidden");
+  saveGame();
+}
+
+function showMap() {
+  hideAll();
+  $("world").classList.remove("hidden");
+
+  $("map").innerHTML = locations.map((loc,i) => `
+    <div class="location ${i > Math.min(level-1,5) ? "locked":""}">
+      <div style="font-size:38px">${loc.emoji}</div>
+      <strong>${loc.name}</strong>
+      <p>${i > Math.min(level-1,5) ? "🔒 Locked":"Available!"}</p>
+      <button ${i > Math.min(level-1,5) ? "disabled":""}
+        onclick="startGame(${i})">Explore</button>
+    </div>
+  `).join("");
+}
+
+function startGame(place) {
+  currentLocation = place ?? Math.min(level-1,5);
+  questionCount = 0;
+  questions = 0;
+  monsterHealth = 100;
+  hints = 0;
+  locked = false;
+  clearInterval(timerInterval);
+  seconds = 0;
+
+  hideAll();
+  $("game").classList.remove("hidden");
+
+  let loc = locations[currentLocation];
+  $("locationName").textContent = loc.emoji + " " + loc.name;
+  $("monster").textContent = loc.enemy;
+  $("monsterName").textContent = loc.monster;
+  $("monsterHP").textContent = 100;
+  $("monsterHealth").style.width = "100%";
+
+  timerInterval = setInterval(() => {
+    seconds++;
+    $("timer").textContent = seconds;
+  },1000);
+
+  nextQuestion();
+}
+
+function getOperation() {
+  let op = $("operation").value;
+  if (op === "mixed") {
+    const choices = ["addition","subtraction","multiplication","division","fractions"];
+    op = choices[Math.floor(Math.random()*choices.length)];
+  }
+  return op;
+}
+
+function generateQuestion() {
+  let difficulty = Math.min(3 + level, 12);
+  let a = Math.floor(Math.random()*difficulty*5)+1;
+  let b = Math.floor(Math.random()*difficulty*3)+1;
+  let op = getOperation();
+  let q, answer;
+
+  if(op === "addition") {
+    q = `${a} + ${b}`;
+    answer = a+b;
+  }
+
+  if(op === "subtraction") {
+    if(b>a) [a,b] = [b,a];
+    q = `${a} − ${b}`;
+    answer = a-b;
+  }
+
+  if(op === "multiplication") {
+    a = Math.floor(Math.random()*Math.min(level+5,15))+2;
+    b = Math.floor(Math.random()*12)+1;
+    q = `${a} × ${b}`;
+    answer = a*b;
+  }
+
+  if(op === "division") {
+    b = Math.floor(Math.random()*12)+2;
+    answer = Math.floor(Math.random()*12)+1;
+    a = b*answer;
+    q = `${a} ÷ ${b}`;
+  }
+
+  if(op === "fractions") {
+    const pairs = [
+      ["1/2 + 1/2","1"],
+      ["1/4 + 1/4","1/2"],
+      ["1/3 + 1/3","2/3"],
+      ["3/4 - 1/4","1/2"],
+      ["1/2 + 1/4","3/4"],
+      ["2/3 - 1/3","1/3"],
+      ["1/5 + 2/5","3/5"],
+      ["3/4 + 1/4","1"],
+      ["2/4 + 1/4","3/4"]
+    ];
+    const pair = pairs[Math.floor(Math.random()*pairs.length)];
+    q = pair[0];
+    answer = pair[1];
+  }
+
+  return {q, answer};
+}
+
+function nextQuestion() {
+  if(lives <= 0) {
+    finishGame(false);
+    return;
+  }
+
+  if(questionCount >= 5) {
+    finishGame(true);
+    return;
+  }
+
+  locked = false;
+  let data = generateQuestion();
+  currentQuestion = data.q;
+  currentAnswer = data.answer;
+
+  $("question").textContent = data.q + " = ?";
+  $("questionNumber").textContent = questionCount+1;
+  $("questionProgress").style.width = (questionCount/5*100)+"%";
+  $("message").textContent = "⚔️ Choose your answer!";
+  $("monster").textContent = locations[currentLocation].enemy;
+
+  let choices = [currentAnswer];
+
+  while(choices.length < 4) {
+    let wrong;
+
+    if(typeof currentAnswer === "number") {
+      wrong = currentAnswer + Math.floor(Math.random()*11)-5;
+      if(wrong === currentAnswer || wrong < 0) continue;
+    } else {
+      wrong = ["1/4","1/3","1/2","2/3","3/4","1","2/5"][Math.floor(Math.random()*7)];
+      if(wrong === currentAnswer) continue;
+    }
+
+    if(!choices.some(c => String(c) === String(wrong))) {
+      choices.push(wrong);
+    }
+  }
+
+  choices.sort(() => Math.random()-.5);
+
+  $("answers").innerHTML = "";
+
+  choices.forEach(choice => {
+    let btn = document.createElement("button");
+    btn.className = "answer";
+    btn.textContent = choice;
+    btn.onclick = () => checkAnswer(choice,btn);
+    $("answers").appendChild(btn);
+  });
+}
+
+function checkAnswer(choice,btn) {
+  if(locked) return;
+  locked = true;
+
+  const correct = String(choice) === String(currentAnswer);
+  const buttons = [...$("answers").children];
+  buttons.forEach(b => b.disabled = true);
+
+  if(correct) {
+    btn.classList.add("correct");
+    $("message").textContent = "✨ AMAZING! You hit the monster!";
+    $("monster").textContent = "💥";
+
+    streak++;
+    totalCorrect++;
+    coins += 10 + Math.min(streak*2,20);
+    xp += 20;
+
+    monsterHealth = Math.max(0,monsterHealth-20);
+    $("monsterHP").textContent = monsterHealth;
+    $("monsterHealth").style.width = monsterHealth+"%";
+
+    if(streak >= 5 && !achievements.streak) {
+      achievements.streak = true;
+    }
+
+    if(!achievements.first) achievements.first = true;
+
+    if(monsterHealth === 0) {
+      coins += 25;
+      xp += 30;
+      $("message").textContent = "🏆 MONSTER DEFEATED! Bonus treasure +25 coins!";
+    }
+
+  } else {
+    btn.classList.add("wrong");
+    streak = 0;
+    lives--;
+    $("message").textContent = "💔 Not quite! The answer was " + currentAnswer;
+    $("monster").textContent = "⚡";
+
+    const correctButton = buttons.find(b =>
+      String(b.textContent) === String(currentAnswer)
+    );
+    if(correctButton) correctButton.classList.add("correct");
+  }
+
+  questionCount++;
+  updateStats();
+  saveGame();
+  updateAchievements();
+
+  setTimeout(() => {
+    if(lives <= 0 || questionCount >= 5) {
+      finishGame(lives > 0);
+    } else {
+      nextQuestion();
+    }
+  },1300);
+}
+
+function useHint() {
+  if(locked || hints >= 1) {
+    $("message").textContent = "You can only use one hint per battle!";
+    return;
+  }
+
+  if(coins < 10) {
+    $("message").textContent = "You need 10 coins for a hint!";
+    return;
+  }
+
+  coins -= 10;
+  hints++;
+
+  let wrongButtons = [...$("answers").children].filter(b =>
+    String(b.textContent) !== String(currentAnswer)
+  );
+
+  wrongButtons.slice(0,2).forEach(b => {
+    b.disabled = true;
+    b.style.opacity = ".25";
+  });
+
+  $("message").textContent = "💡 Two wrong answers eliminated!";
+  updateStats();
+  saveGame();
+}
+
+function finishGame(won) {
+  clearInterval(timerInterval);
+  hideAll();
+  $("results").classList.remove("hidden");
+
+  if(won) {
+    $("resultEmoji").textContent = "🏆";
+    $("resultTitle").textContent = "VICTORY!";
+    $("resultText").textContent =
+      "You survived the battle! You answered " +
+      totalCorrect + " questions correctly overall. Keep exploring!";
+
+    if(level < currentLocation+2) {
+      level = currentLocation+2;
+      xp += 50;
+    }
+
+    if(level >= 5) achievements.level = true;
+
+  } else {
+    $("resultEmoji").textContent = "💔";
+    $("resultTitle").textContent = "Adventure Over!";
+    $("resultText").textContent =
+      "You ran out of lives! Rest up and try again. You can do it!";
+  }
+
+  updateStats();
+  updateAchievements();
+  saveGame();
+}
+
+function updateAchievements() {
+  const list = [
+    ["first","⚔️ First Victory","Defeat your first monster."],
+    ["streak","🔥 On Fire","Get a 5-answer streak."],
+    ["coins","💰 Treasure Hunter","Collect 100 coins."],
+    ["level","👑 Math Master","Reach level 5."]
+  ];
+
+  if(coins >= 100) achievements.coins = true;
+
+  $("achievements").innerHTML = list.map(([key,title,desc]) =>
+    `<p>${achievements[key] ? "🏆":"🔒"} ${title} - ${desc}</p>`
+  ).join("");
+}
+
+loadGame();
+</script>
+
+</body>
+</html>
